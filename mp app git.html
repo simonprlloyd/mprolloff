@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<title>MPRoll of Services</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#1a1a2e;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;}
+:root{--gold:#f4a623;--dark:#1a1a2e;--white:#ffffff;--bg:#f0eff5;--card:#ffffff;--border:rgba(0,0,0,0.07);--text:#1a1a2e;--muted:#888;--green-bg:#eaf3de;--green-txt:#27500a;--amber-bg:#faeeda;--amber-txt:#633806;--red-bg:#fcebeb;--red-txt:#7c1f1f;--blue-bg:#e6f1fb;--blue-txt:#0c447c;}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative;}
+
+/* TOPBAR */
+.topbar{background:var(--dark);padding:env(safe-area-inset-top,14px) 16px 0;position:sticky;top:0;z-index:100;}
+.tb-inner{padding-bottom:0;}
+.tb-row1{display:flex;align-items:center;justify-content:space-between;padding:10px 0 8px;}
+.logo-wrap{display:flex;align-items:center;gap:10px;}
+.logo-box{width:36px;height:36px;background:var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-name{color:#fff;font-size:15px;font-weight:600;line-height:1.2;}
+.logo-sub{color:#777;font-size:11px;}
+.user-av{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--dark);flex-shrink:0;}
+.lang-row{display:flex;gap:6px;padding:6px 0 10px;}
+.ltab{flex:1;padding:7px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
+.ltab.on{background:var(--gold);color:var(--dark);}
+.ltab.off{background:rgba(255,255,255,0.08);color:#888;}
+.nav-tabs{display:flex;border-top:0.5px solid rgba(255,255,255,0.08);}
+.ntab{flex:1;padding:10px 4px 8px;text-align:center;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;color:#666;}
+.ntab.on{color:var(--gold);border-bottom:2px solid var(--gold);}
+.ntab svg{display:block;margin:0 auto 3px;}
+.ntab-lbl{font-size:9px;font-weight:500;}
+
+/* PAGES */
+.pages{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 90px;}
+.page{display:none;}
+.page.on{display:block;}
+
+/* CARDS */
+.card{background:var(--card);border-radius:16px;margin-bottom:10px;overflow:hidden;border:0.5px solid var(--border);}
+.card-head{padding:13px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--border);}
+.card-title{font-size:14px;font-weight:600;color:var(--text);}
+.card-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.dark-btn{background:var(--dark);color:var(--gold);border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;}
+.gold-btn{background:var(--gold);color:var(--dark);border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px;}
+.mc{background:var(--card);border-radius:14px;padding:13px 14px;border:0.5px solid var(--border);}
+.mc-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
+.mc-val{font-size:22px;font-weight:700;color:var(--text);line-height:1;}
+.mc-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:5px;margin-top:5px;font-weight:500;}
+
+/* ALERT */
+.alert{background:#fff8ee;border:0.5px solid var(--gold);border-radius:12px;padding:11px 13px;margin-bottom:10px;display:flex;gap:9px;align-items:flex-start;}
+.alert-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:3px;}
+.alert-txt{font-size:12px;color:var(--amber-txt);line-height:1.5;}
+
+/* JOBS */
+.jrow{display:flex;align-items:center;gap:11px;padding:12px 15px;border-bottom:0.5px solid var(--border);cursor:pointer;transition:background .1s;}
+.jrow:last-child{border-bottom:none;}
+.jrow:active{background:#f9f9f9;}
+.jic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.jinfo{flex:1;min-width:0;}
+.jname{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.jaddr{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.jpill{font-size:11px;padding:4px 9px;border-radius:6px;white-space:nowrap;flex-shrink:0;border:none;cursor:pointer;font-weight:500;}
+.s-done{background:var(--green-bg);color:var(--green-txt);}
+.s-prog{background:var(--amber-bg);color:var(--amber-txt);}
+.s-pend{background:#f1efe8;color:#5f5e5a;}
+
+/* DRIVERS */
+.driver-grid{display:grid;grid-template-columns:1fr 1fr;}
+.dc{padding:13px 14px;border-bottom:0.5px solid var(--border);border-right:0.5px solid var(--border);}
+.dc:nth-child(2n){border-right:none;}
+.dc:nth-last-child(-n+2){border-bottom:none;}
+.dav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--gold);margin-bottom:7px;}
+.dname{font-size:13px;font-weight:600;color:var(--text);}
+.dstat{font-size:11px;color:var(--muted);margin-bottom:5px;display:flex;align-items:center;gap:4px;}
+.dot-on{width:7px;height:7px;border-radius:50%;background:#4cd137;flex-shrink:0;}
+.dot-off{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0;}
+.dtags{display:flex;gap:4px;flex-wrap:wrap;}
+.dtag{font-size:10px;padding:2px 6px;background:#f1efe8;color:#5f5e5a;border-radius:4px;font-weight:500;}
+
+/* FORM */
+.form-body{padding:14px 15px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.frow.full{grid-template-columns:1fr;}
+.flbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;font-weight:600;}
+.fin{width:100%;padding:11px 12px;border:0.5px solid rgba(0,0,0,0.15);border-radius:10px;font-size:14px;color:var(--text);background:#fafafa;outline:none;-webkit-appearance:none;}
+.fin:focus{border-color:var(--gold);background:#fff;}
+.fsel{width:100%;padding:11px 12px;border:0.5px solid rgba(0,0,0,0.15);border-radius:10px;font-size:14px;color:var(--text);background:#fafafa;outline:none;-webkit-appearance:none;}
+.fsub{width:100%;padding:14px;background:var(--dark);border:none;border-radius:12px;color:var(--gold);font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;letter-spacing:.3px;}
+.fsub:active{opacity:.85;}
+
+/* INVOICES */
+.irow{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:0.5px solid var(--border);cursor:pointer;}
+.irow:last-child{border-bottom:none;}
+.inum{font-size:11px;color:var(--muted);width:42px;flex-shrink:0;font-weight:500;}
+.iname{flex:1;font-size:13px;color:var(--text);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;}
+.iamt{font-size:13px;font-weight:700;color:var(--text);margin-right:6px;}
+.is{font-size:10px;padding:3px 8px;border-radius:5px;flex-shrink:0;border:none;cursor:pointer;font-weight:600;}
+
+/* SUCCESS BANNER */
+.success{background:var(--green-bg);border:0.5px solid #63c422;border-radius:12px;padding:13px 15px;margin-bottom:10px;text-align:center;display:none;}
+.success.show{display:block;}
+.success-title{font-size:14px;font-weight:700;color:var(--green-txt);}
+.success-sub{font-size:12px;color:#3b6d11;margin-top:3px;}
+
+/* MODAL */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-wrap.show{display:flex;}
+.modal{background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 24px);width:100%;max-width:430px;}
+.modal-handle{width:36px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 16px;}
+.modal-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.modal-addr{font-size:13px;color:var(--muted);margin-bottom:16px;}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:0.5px solid var(--border);}
+.mrow:last-of-type{border-bottom:none;}
+.mkey{font-size:13px;color:var(--muted);}
+.mval{font-size:13px;font-weight:600;color:var(--text);}
+.modal-close{width:100%;padding:14px;background:var(--dark);border:none;border-radius:13px;color:var(--gold);font-size:15px;font-weight:700;cursor:pointer;margin-top:14px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--dark);color:var(--gold);padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:300;}
+.toast.show{opacity:1;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--dark);padding:10px 6px calc(env(safe-area-inset-bottom,10px) + 8px);display:flex;justify-content:space-around;z-index:100;}
+.bni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:1;padding:2px;}
+.bni svg{display:block;}
+.bni-lbl{font-size:10px;font-weight:500;}
+.bni-lbl.on{color:var(--gold);}
+.bni-lbl.off{color:#555;}
+
+/* EMPTY STATE */
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;}
+
+/* SECTION DIVIDER */
+.sec-divider{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:14px 2px 6px;}
+
+/* SERVICE BADGE */
+.svc-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 7px;border-radius:5px;font-weight:600;margin-top:3px;}
+.svc-dump{background:var(--blue-bg);color:var(--blue-txt);}
+.svc-bath{background:#f3eeff;color:#4a2d8a;}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-inner">
+      <div class="tb-row1">
+        <div class="logo-wrap">
+          <div class="logo-box">
+            <svg width="22" height="18" viewBox="0 0 22 18" fill="none">
+              <rect x="1" y="7" width="20" height="9" rx="2.5" fill="#1a1a2e"/>
+              <rect x="5" y="3" width="12" height="7" rx="2" fill="#1a1a2e" opacity=".55"/>
+              <circle cx="5.5" cy="16" r="2.5" fill="#1a1a2e"/>
+              <circle cx="16.5" cy="16" r="2.5" fill="#1a1a2e"/>
+            </svg>
+          </div>
+          <div>
+            <div class="logo-name">MPRoll of Services</div>
+            <div class="logo-sub" id="tb-sub">Dispatch &amp; Management</div>
+          </div>
+        </div>
+        <div class="user-av">MP</div>
+      </div>
+      <div class="lang-row">
+        <button class="ltab on" id="btn-en" onclick="setLang('en')">English</button>
+        <button class="ltab off" id="btn-es" onclick="setLang('es')">Español</button>
+      </div>
+      <div class="nav-tabs">
+        <div class="ntab on" id="nt0" onclick="goPage(0)">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="2" fill="#f4a623"/><rect x="11" y="2" width="7" height="7" rx="2" fill="#555"/><rect x="2" y="11" width="7" height="7" rx="2" fill="#555"/><rect x="11" y="11" width="7" height="7" rx="2" fill="#555"/></svg>
+          <div class="ntab-lbl" id="nl0">Home</div>
+        </div>
+        <div class="ntab" id="nt1" onclick="goPage(1)">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2.5" stroke="#666" stroke-width="1.5" fill="none"/><path d="M2 8h16" stroke="#666" stroke-width="1.5"/><circle cx="6.5" cy="13" r="1.5" fill="#666"/><circle cx="10" cy="13" r="1.5" fill="#666"/></svg>
+          <div class="ntab-lbl" id="nl1">Jobs</div>
+        </div>
+        <div class="ntab" id="nt2" onclick="goPage(2)">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="7" r="3.5" stroke="#666" stroke-width="1.5" fill="none"/><path d="M3 18c0-3.5 3.1-6 7-6s7 2.5 7 6" stroke="#666" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+          <div class="ntab-lbl" id="nl2">Drivers</div>
+        </div>
+        <div class="ntab" id="nt3" onclick="goPage(3)">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="3" stroke="#666" stroke-width="1.5" fill="none"/><path d="M7 10h6M10 7v6" stroke="#666" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <div class="ntab-lbl" id="nl3">Book</div>
+        </div>
+        <div class="ntab" id="nt4" onclick="goPage(4)">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2" y="3" width="16" height="14" rx="2.5" stroke="#666" stroke-width="1.5" fill="none"/><path d="M6 7h8M6 11h6M6 15h4" stroke="#666" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <div class="ntab-lbl" id="nl4">Invoices</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGES -->
+  <div class="pages">
+
+    <!-- HOME -->
+    <div class="page on" id="page0">
+      <div class="alert">
+        <div class="alert-dot"></div>
+        <div class="alert-txt" id="alrt-txt"><strong>2 units</strong> on-site 7+ days — charge overage or schedule pickup.</div>
+      </div>
+      <div class="metrics">
+        <div class="mc"><div class="mc-lbl" id="ml0">Jobs Today</div><div class="mc-val" id="mv0">—</div><div class="mc-badge" id="mb0" style="background:var(--green-bg);color:var(--green-txt);">loading</div></div>
+        <div class="mc"><div class="mc-lbl" id="ml1">Units Out</div><div class="mc-val" id="mv1">16</div><div class="mc-badge" style="background:var(--amber-bg);color:var(--amber-txt);" id="mb1">2 overdue</div></div>
+        <div class="mc"><div class="mc-lbl" id="ml2">This Week</div><div class="mc-val" id="mv2">$3,240</div><div class="mc-badge" style="background:var(--green-bg);color:var(--green-txt);">+14%</div></div>
+        <div class="mc"><div class="mc-lbl" id="ml3">Unpaid</div><div class="mc-val" id="mv3">—</div><div class="mc-badge" id="mb3" style="background:var(--red-bg);color:var(--red-txt);">loading</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="card-title" id="rjl">Recent Jobs</div><div class="card-sub">Today</div></div><button class="dark-btn" onclick="goPage(1)" id="vajb">View all</button></div>
+        <div id="mini-jobs"></div>
+      </div>
+    </div>
+
+    <!-- JOBS -->
+    <div class="page" id="page1">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title" id="jpl">All Jobs</div><div class="card-sub" id="jpd">Today</div></div>
+          <button class="dark-btn" onclick="openAddJob()" id="ajl">+ Add Job</button>
+        </div>
+        <div id="all-jobs"></div>
+      </div>
+    </div>
+
+    <!-- DRIVERS -->
+    <div class="page" id="page2">
+      <div class="card">
+        <div class="card-head"><div><div class="card-title" id="dpl">Drivers</div><div class="card-sub" id="dpls">Live status</div></div></div>
+        <div class="driver-grid" id="driver-grid"></div>
+      </div>
+    </div>
+
+    <!-- BOOKING -->
+    <div class="page" id="page3">
+      <div class="success" id="success-box">
+        <div class="success-title" id="suc-title">Booking confirmed!</div>
+        <div class="success-sub" id="suc-sub">Job added to the dispatch board.</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="card-title" id="bpl">New Booking</div><div class="card-sub" id="bpls">Customer request</div></div></div>
+        <div class="form-body">
+          <div class="frow">
+            <div><div class="flbl" id="fl-name">Name</div><input class="fin" id="f-name" type="text" placeholder="Full name" autocomplete="name"></div>
+            <div><div class="flbl" id="fl-phone">Phone</div><input class="fin" id="f-phone" type="tel" placeholder="(555) 000-0000"></div>
+          </div>
+          <div class="frow full"><div><div class="flbl" id="fl-addr">Address</div><input class="fin" id="f-addr" type="text" placeholder="Delivery address"></div></div>
+          <div class="frow">
+            <div>
+              <div class="flbl" id="fl-svc">Service</div>
+              <select class="fsel" id="f-svc">
+                <optgroup label="🗑 Dumpster" id="og-dump">
+                  <option value="dump-drop" id="fo1">Dumpster Drop off</option>
+                  <option value="dump-pick" id="fo2">Dumpster Pick up</option>
+                  <option value="dump-swap" id="fo3">Dumpster Swap</option>
+                </optgroup>
+                <optgroup label="🚽 Portable Bathroom" id="og-bath">
+                  <option value="bath-drop" id="fo4">Bathroom Drop off</option>
+                  <option value="bath-pick" id="fo5">Bathroom Pick up</option>
+                  <option value="bath-service" id="fo6">Bathroom Service</option>
+                </optgroup>
+              </select>
+            </div>
+            <div><div class="flbl" id="fl-date">Date</div><input class="fin" id="f-date" type="date"></div>
+          </div>
+          <div class="frow full"><div><div class="flbl" id="fl-size">Size / Qty</div><input class="fin" id="f-size" placeholder="e.g. 10 yard, 2 units"></div></div>
+          <div class="frow full"><div><div class="flbl" id="fl-notes">Notes</div><input class="fin" id="f-notes" placeholder="Special instructions..."></div></div>
+          <button class="fsub" id="f-submit" onclick="submitBooking()">Book Job →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVOICES -->
+    <div class="page" id="page4">
+      <div class="card">
+        <div class="card-head"><div><div class="card-title" id="ipl">Invoices</div><div class="card-sub" id="ipls">Tap status to update</div></div><button class="dark-btn" onclick="addInvoice()" id="nibl">+ New</button></div>
+        <div id="inv-list"></div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+
+</div><!-- /app -->
+
+<!-- JOB DETAIL MODAL -->
+<div class="modal-wrap" id="job-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="mod-title"></div>
+    <div class="modal-addr" id="mod-addr"></div>
+    <div id="mod-body"></div>
+    <button class="modal-close" id="mod-close-btn" onclick="closeModal('job-modal')">Close</button>
+  </div>
+</div>
+
+<!-- ADD JOB MODAL -->
+<div class="modal-wrap" id="add-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="aj-title">Add Job</div>
+    <div style="margin-top:12px;">
+      <div class="frow full" style="margin-bottom:9px;"><div><div class="flbl">Customer Name</div><input class="fin" id="aj-name" placeholder="Full name"></div></div>
+      <div class="frow full" style="margin-bottom:9px;"><div><div class="flbl">Address</div><input class="fin" id="aj-addr" placeholder="Job address"></div></div>
+      <div class="frow" style="margin-bottom:9px;">
+        <div>
+          <div class="flbl">Service</div>
+          <select class="fsel" id="aj-svc">
+            <option value="dump-drop">Dumpster Drop off</option>
+            <option value="dump-pick">Dumpster Pick up</option>
+            <option value="dump-swap">Dumpster Swap</option>
+            <option value="bath-drop">Bathroom Drop off</option>
+            <option value="bath-pick">Bathroom Pick up</option>
+            <option value="bath-service">Bathroom Service</option>
+          </select>
+        </div>
+        <div>
+          <div class="flbl">Assign Driver</div>
+          <select class="fsel" id="aj-driver">
+            <option>Jose R.</option>
+            <option>Mike T.</option>
+            <option>Unassigned</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow" style="margin-bottom:9px;">
+        <div><div class="flbl">Price ($)</div><input class="fin" id="aj-price" type="number" placeholder="250"></div>
+        <div><div class="flbl">Date</div><input class="fin" id="aj-date" type="date"></div>
+      </div>
+    </div>
+    <button class="fsub" onclick="saveAddJob()">Add Job →</button>
+    <button style="width:100%;padding:12px;background:transparent;border:none;color:var(--muted);font-size:14px;margin-top:6px;cursor:pointer;" onclick="closeModal('add-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+var L='en';
+var jobs=[
+  {id:1,name:'Garcia Residence',addr:'412 Oak St, Zion IL',svc:'dump-drop',status:'done',driver:'Jose R.',price:320,date:'Apr 27',notes:'10 yard'},
+  {id:2,name:'Midwest Contractors',addr:'88 Elm Ave, Waukegan IL',svc:'dump-pick',status:'done',driver:'Mike T.',price:450,date:'Apr 27',notes:''},
+  {id:3,name:'Lopez Construction',addr:'231 Main St, Zion IL',svc:'dump-swap',status:'progress',driver:'Jose R.',price:280,date:'Apr 27',notes:'20 yard needed'},
+  {id:4,name:'Rivera Family',addr:'57 Park Rd, Beach Park IL',svc:'bath-drop',status:'pending',driver:'Unassigned',price:230,date:'Apr 27',notes:'2 units'},
+  {id:5,name:'ABC Remodeling',addr:'110 Grove Ln, Winthrop Harbor IL',svc:'dump-pick',status:'pending',driver:'Unassigned',price:560,date:'Apr 27',notes:''},
+  {id:6,name:'Construction Plus',addr:'77 State Rd, Zion IL',svc:'bath-service',status:'pending',driver:'Mike T.',price:150,date:'Apr 27',notes:'Weekly service'},
+];
+var drivers=[
+  {init:'JR',name:'Jose R.',status:'on_route',jobs:3,langs:'ES/EN',online:true},
+  {init:'MT',name:'Mike T.',status:'available',jobs:2,langs:'EN',online:true},
+];
+var invoices=[
+  {id:1,num:'#1048',name:'Garcia Residence',amt:320,status:'paid'},
+  {id:2,num:'#1047',name:'Lopez Construction',amt:280,status:'partial'},
+  {id:3,num:'#1046',name:'Midwest Contractors',amt:450,status:'unpaid'},
+  {id:4,num:'#1045',name:'Rivera Family',amt:230,status:'unpaid'},
+  {id:5,num:'#1044',name:'Construction Plus',amt:150,status:'unpaid'},
+  {id:6,num:'#1043',name:'ABC Remodeling',amt:560,status:'paid'},
+];
+var nextInvNum=1049;
+
+var T={
+  en:{
+    sub:'Dispatch & Management',
+    alrt:'<strong>2 units</strong> on-site 7+ days — charge overage or schedule pickup.',
+    ml0:'Jobs Today',ml1:'Units Out',ml2:'This Week',ml3:'Unpaid',
+    mb1:'2 overdue',
+    rjl:'Recent Jobs',vajb:'View all',jpl:'All Jobs',jpd:'Today',ajl:'+ Add Job',
+    dpl:'Drivers',dpls:'Live status',
+    bpl:'New Booking',bpls:'Customer request',
+    fl_name:'Name',fl_phone:'Phone',fl_addr:'Address',fl_svc:'Service',
+    fl_date:'Date',fl_size:'Size / Qty',fl_notes:'Notes',
+    f_submit:'Book Job →',
+    ipl:'Invoices',ipls:'Tap status to update',nibl:'+ New',
+    nl:['Home','Jobs','Drivers','Book','Invoices'],
+    suc_title:'Booking confirmed!',suc_sub:'Job added to the dispatch board.',
+    aj_title:'Add Job',
+    statusLabel:{done:'Done',progress:'In progress',pending:'Pending'},
+    cycleStatus:{pending:'progress',progress:'done',done:'pending'},
+    dstatus:{on_route:'On route',available:'Available',loading:'Loading',off:'Off today'},
+    svcLabel:{
+      'dump-drop':'Dumpster Drop off','dump-pick':'Dumpster Pick up','dump-swap':'Dumpster Swap',
+      'bath-drop':'Bathroom Drop off','bath-pick':'Bathroom Pick up','bath-service':'Bathroom Service'
+    },
+    istatus:{paid:'Paid',partial:'Partial',unpaid:'Unpaid'},
+    cycleInv:{paid:'unpaid',unpaid:'partial',partial:'paid'},
+    md_driver:'Driver',md_type:'Service',md_price:'Price',md_date:'Date',md_status:'Status',md_notes:'Notes',
+    t_status:'Status updated',t_book:'Booking confirmed!',t_inv:'Invoice updated',t_add:'Job added!',t_newinv:'Invoice created',
+    empty_jobs:'No jobs yet. Tap + Add Job to get started.',
+    done_word:'done'
+  },
+  es:{
+    sub:'Despacho y Gestión',
+    alrt:'<strong>2 unidades</strong> más de 7 días en sitio — cobra tarifa extra o programa recogida.',
+    ml0:'Trabajos Hoy',ml1:'Unidades Fuera',ml2:'Esta Semana',ml3:'Sin Pagar',
+    mb1:'2 vencidas',
+    rjl:'Trabajos Recientes',vajb:'Ver todos',jpl:'Todos los Trabajos',jpd:'Hoy',ajl:'+ Agregar',
+    dpl:'Conductores',dpls:'Estado en vivo',
+    bpl:'Nueva Reserva',bpls:'Formulario cliente',
+    fl_name:'Nombre',fl_phone:'Teléfono',fl_addr:'Dirección',fl_svc:'Servicio',
+    fl_date:'Fecha',fl_size:'Tamaño / Cant.',fl_notes:'Notas',
+    f_submit:'Reservar →',
+    ipl:'Facturas',ipls:'Toca estado para cambiar',nibl:'+ Nueva',
+    nl:['Inicio','Trabajos','Conductores','Reservar','Facturas'],
+    suc_title:'¡Reserva confirmada!',suc_sub:'Trabajo añadido al tablero.',
+    aj_title:'Agregar Trabajo',
+    statusLabel:{done:'Listo',progress:'En progreso',pending:'Pendiente'},
+    cycleStatus:{pending:'progress',progress:'done',done:'pending'},
+    dstatus:{on_route:'En ruta',available:'Disponible',loading:'Cargando',off:'Día libre'},
+    svcLabel:{
+      'dump-drop':'Dejar contenedor','dump-pick':'Recoger contenedor','dump-swap':'Cambiar contenedor',
+      'bath-drop':'Dejar baño portátil','bath-pick':'Recoger baño portátil','bath-service':'Servicio de baño'
+    },
+    istatus:{paid:'Pagado',partial:'Parcial',unpaid:'Sin pagar'},
+    cycleInv:{paid:'unpaid',unpaid:'partial',partial:'paid'},
+    md_driver:'Conductor',md_type:'Servicio',md_price:'Precio',md_date:'Fecha',md_status:'Estado',md_notes:'Notas',
+    t_status:'Estado actualizado',t_book:'¡Reserva confirmada!',t_inv:'Factura actualizada',t_add:'¡Trabajo agregado!',t_newinv:'Factura creada',
+    empty_jobs:'Sin trabajos. Toca + Agregar para empezar.',
+    done_word:'listos'
+  }
+};
+
+function t(){return T[L];}
+
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT=setTimeout(function(){el.classList.remove('show');},2200);
+}
+
+function svcColor(svc){return svc&&svc.startsWith('bath')?'#f3eeff':'#e6f1fb';}
+function svcIcon(svc){
+  if(svc&&svc.startsWith('bath'))return'<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="6" y="2" width="8" height="12" rx="2" stroke="#4a2d8a" stroke-width="1.5" fill="none"/><path d="M8 14v3M12 14v3M6 17h8" stroke="#4a2d8a" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  if(svc==='dump-pick')return'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 12V4M8 4L5 7M8 4l3 3" stroke="#185fa5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  if(svc==='dump-swap')return'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M8 2L5 5M8 2l3 3M8 14l-3-3M8 14l3-3" stroke="#854f0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 4v8M8 12l-3-3M8 12l3-3" stroke="#185fa5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function statusClass(s){return s==='done'?'s-done':s==='progress'?'s-prog':'s-pend';}
+
+function renderMiniJobs(){
+  var el=document.getElementById('mini-jobs');
+  var show=jobs.slice(0,4);
+  if(!show.length){el.innerHTML='<div class="empty">'+t().empty_jobs+'</div>';return;}
+  el.innerHTML=show.map(function(j){
+    return '<div class="jrow" onclick="openJob('+j.id+')">'
+      +'<div class="jic" style="background:'+svcColor(j.svc)+'">'+svcIcon(j.svc)+'</div>'
+      +'<div class="jinfo"><div class="jname">'+j.name+'</div><div class="jaddr">'+j.addr+'</div></div>'
+      +'<button class="jpill '+statusClass(j.status)+'" onclick="event.stopPropagation();cycleStatus('+j.id+')">'+t().statusLabel[j.status]+'</button>'
+      +'</div>';
+  }).join('');
+}
+
+function renderAllJobs(){
+  var el=document.getElementById('all-jobs');
+  if(!jobs.length){el.innerHTML='<div class="empty">'+t().empty_jobs+'</div>';return;}
+  el.innerHTML=jobs.map(function(j){
+    return '<div class="jrow" onclick="openJob('+j.id+')">'
+      +'<div class="jic" style="background:'+svcColor(j.svc)+'">'+svcIcon(j.svc)+'</div>'
+      +'<div class="jinfo"><div class="jname">'+j.name+'</div><div class="jaddr">'+j.addr+'</div></div>'
+      +'<button class="jpill '+statusClass(j.status)+'" onclick="event.stopPropagation();cycleStatus('+j.id+')">'+t().statusLabel[j.status]+'</button>'
+      +'</div>';
+  }).join('');
+}
+
+function cycleStatus(id){
+  var j=jobs.find(function(x){return x.id===id;});
+  if(!j)return;
+  j.status=t().cycleStatus[j.status];
+  renderMiniJobs();renderAllJobs();updateMetrics();toast(t().t_status);
+}
+
+function openJob(id){
+  var j=jobs.find(function(x){return x.id===id;});
+  if(!j)return;
+  document.getElementById('mod-title').textContent=j.name;
+  document.getElementById('mod-addr').textContent=j.addr;
+  document.getElementById('mod-body').innerHTML=
+    '<div class="mrow"><span class="mkey">'+t().md_type+'</span><span class="mval">'+t().svcLabel[j.svc]+'</span></div>'
+    +'<div class="mrow"><span class="mkey">'+t().md_driver+'</span><span class="mval">'+j.driver+'</span></div>'
+    +'<div class="mrow"><span class="mkey">'+t().md_price+'</span><span class="mval">$'+j.price+'</span></div>'
+    +'<div class="mrow"><span class="mkey">'+t().md_date+'</span><span class="mval">'+j.date+'</span></div>'
+    +'<div class="mrow"><span class="mkey">'+t().md_status+'</span><span class="mval">'+t().statusLabel[j.status]+'</span></div>'
+    +(j.notes?'<div class="mrow"><span class="mkey">'+t().md_notes+'</span><span class="mval">'+j.notes+'</span></div>':'');
+  openModal('job-modal');
+}
+
+function renderDrivers(){
+  var el=document.getElementById('driver-grid');
+  el.innerHTML=drivers.map(function(dr){
+    return '<div class="dc">'
+      +'<div class="dav" style="background:'+(dr.online?'#1a1a2e':'#999')+'">'+dr.init+'</div>'
+      +'<div class="dname">'+dr.name+'</div>'
+      +'<div class="dstat"><span class="'+(dr.online?'dot-on':'dot-off')+'"></span>'+t().dstatus[dr.status]+'</div>'
+      +'<div class="dtags"><span class="dtag">'+dr.jobs+' jobs</span><span class="dtag">'+dr.langs+'</span></div>'
+      +'</div>';
+  }).join('');
+}
+
+function renderInvoices(){
+  var el=document.getElementById('inv-list');
+  if(!invoices.length){el.innerHTML='<div class="empty">No invoices yet.</div>';return;}
+  el.innerHTML=invoices.map(function(inv,i){
+    var sc=inv.status==='paid'?'s-done':inv.status==='partial'?'s-prog':'s-pend';
+    return '<div class="irow">'
+      +'<div class="inum">'+inv.num+'</div>'
+      +'<div class="iname">'+inv.name+'</div>'
+      +'<div class="iamt">$'+inv.amt+'</div>'
+      +'<button class="jpill '+sc+'" onclick="cycleInv('+i+')">'+t().istatus[inv.status]+'</button>'
+      +'</div>';
+  }).join('');
+}
+
+function cycleInv(i){
+  invoices[i].status=t().cycleInv[invoices[i].status];
+  renderInvoices();updateMetrics();toast(t().t_inv);
+}
+
+function addInvoice(){
+  invoices.unshift({id:Date.now(),num:'#'+nextInvNum++,name:'New Client',amt:200,status:'unpaid'});
+  renderInvoices();updateMetrics();toast(t().t_newinv);
+}
+
+function openAddJob(){
+  var today=new Date().toISOString().split('T')[0];
+  document.getElementById('aj-date').value=today;
+  document.getElementById('aj-name').value='';
+  document.getElementById('aj-addr').value='';
+  document.getElementById('aj-price').value='';
+  openModal('add-modal');
+}
+
+function saveAddJob(){
+  var nm=document.getElementById('aj-name').value.trim();
+  var addr=document.getElementById('aj-addr').value.trim();
+  if(!nm||!addr){toast(L==='en'?'Fill in name & address':'Completa nombre y dirección');return;}
+  var price=parseInt(document.getElementById('aj-price').value)||200;
+  var svc=document.getElementById('aj-svc').value;
+  var driver=document.getElementById('aj-driver').value;
+  var dateVal=document.getElementById('aj-date').value;
+  var dateStr=dateVal?new Date(dateVal+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Today';
+  jobs.unshift({id:Date.now(),name:nm,addr:addr,svc:svc,status:'pending',driver:driver,price:price,date:dateStr,notes:''});
+  closeModal('add-modal');
+  renderAllJobs();renderMiniJobs();updateMetrics();toast(t().t_add);
+}
+
+function submitBooking(){
+  var nm=document.getElementById('f-name').value.trim();
+  var addr=document.getElementById('f-addr').value.trim();
+  if(!nm||!addr){toast(L==='en'?'Fill in name & address':'Completa nombre y dirección');return;}
+  var svc=document.getElementById('f-svc').value;
+  var notes=document.getElementById('f-size').value+' '+document.getElementById('f-notes').value;
+  var dateVal=document.getElementById('f-date').value;
+  var dateStr=dateVal?new Date(dateVal+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Today';
+  jobs.push({id:Date.now(),name:nm,addr:addr,svc:svc,status:'pending',driver:'Unassigned',price:200,date:dateStr,notes:notes.trim()});
+  document.getElementById('f-name').value='';
+  document.getElementById('f-phone').value='';
+  document.getElementById('f-addr').value='';
+  document.getElementById('f-notes').value='';
+  document.getElementById('f-size').value='';
+  var sb=document.getElementById('success-box');
+  document.getElementById('suc-title').textContent=t().suc_title;
+  document.getElementById('suc-sub').textContent=t().suc_sub;
+  sb.classList.add('show');
+  setTimeout(function(){sb.classList.remove('show');},4000);
+  updateMetrics();renderMiniJobs();toast(t().t_book);
+}
+
+function updateMetrics(){
+  var done=jobs.filter(function(j){return j.status==='done';}).length;
+  document.getElementById('mv0').textContent=jobs.length;
+  document.getElementById('mb0').textContent=done+' '+t().done_word;
+  var unp=invoices.filter(function(i){return i.status==='unpaid';});
+  var unpAmt=unp.reduce(function(a,b){return a+b.amt;},0);
+  document.getElementById('mv3').textContent='$'+unpAmt;
+  document.getElementById('mb3').textContent=unp.length+' '+(L==='en'?'invoices':'facturas');
+}
+
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+
+document.querySelectorAll('.modal-wrap').forEach(function(el){
+  el.addEventListener('click',function(e){if(e.target===el)el.classList.remove('show');});
+});
+
+function goPage(n){
+  for(var i=0;i<5;i++){
+    document.getElementById('page'+i).classList.toggle('on',i===n);
+    document.getElementById('nt'+i).classList.toggle('on',i===n);
+  }
+  if(n===1)renderAllJobs();
+  if(n===2)renderDrivers();
+  if(n===4)renderInvoices();
+}
+
+function setLang(l){
+  L=l;
+  var d=T[l];
+  document.getElementById('btn-en').className='ltab '+(l==='en'?'on':'off');
+  document.getElementById('btn-es').className='ltab '+(l==='es'?'on':'off');
+  document.getElementById('tb-sub').textContent=d.sub;
+  document.getElementById('alrt-txt').innerHTML=d.alrt;
+  var ids=['ml0','ml1','ml2','ml3','mb1','rjl','vajb','jpl','jpd','ajl','dpl','dpls','bpl','bpls',
+    'fl-name','fl-phone','fl-addr','fl-svc','fl-date','fl-size','fl-notes','f-submit',
+    'ipl','ipls','nibl','aj-title'];
+  ids.forEach(function(id){
+    var el=document.getElementById(id);
+    var key=id.replace(/-/g,'_');
+    if(el&&d[key]!==undefined)el.textContent=d[key];
+  });
+  for(var i=0;i<5;i++){document.getElementById('nl'+i).textContent=d.nl[i];}
+  var foMap={fo1:'dump-drop',fo2:'dump-pick',fo3:'dump-swap',fo4:'bath-drop',fo5:'bath-pick',fo6:'bath-service'};
+  Object.keys(foMap).forEach(function(fid){
+    var el=document.getElementById(fid);
+    if(el)el.textContent=d.svcLabel[foMap[fid]];
+  });
+  renderMiniJobs();renderAllJobs();renderDrivers();renderInvoices();updateMetrics();
+}
+
+// INIT
+(function(){
+  var today=new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').value=today;
+  renderMiniJobs();updateMetrics();
+})();
+</script>
+</body>
+</html>
